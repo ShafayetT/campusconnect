@@ -11,6 +11,7 @@ export default function Dashboard() {
   const [categories, setCategories] = useState([])
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (!token) return
@@ -19,13 +20,15 @@ export default function Dashboard() {
       .then((d) => setCategories(Array.isArray(d) ? d : []))
   }, [token])
 
-  useEffect(() => {
-    if (!token) return
-    const params = new URLSearchParams({ search, category })
-    fetch(`${API}?${params}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((d) => setResources(Array.isArray(d) ? d : []))
-  }, [search, category, token])
+useEffect(() => {
+  if (!token) return
+  setLoading(true)
+  const params = new URLSearchParams({ search, category })
+  fetch(`${API}?${params}`, { headers: { Authorization: `Bearer ${token}` } })
+    .then((r) => r.json())
+    .then((d) => setResources(Array.isArray(d) ? d : []))
+    .finally(() => setLoading(false))
+}, [search, category, token])
 
   if (!user) return <Navigate to="/login" />
 
@@ -75,8 +78,8 @@ export default function Dashboard() {
             ))}
           </select>
         </div>
-
-        {resources.length === 0 && <p className="text-gray-500">No resources found.</p>}
+{loading && <p className="text-gray-500">Loading...</p>}
+{!loading && resources.length === 0 && <p className="text-gray-500">No resources found.</p>}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {resources.map((r) => (

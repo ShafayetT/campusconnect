@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
+import Navbar from '../components/Navbar'
 
 const API = 'http://localhost:5000/api/resources'
 const emptyForm = { name: '', category_id: '', capacity: '', location: '', status: 'available' }
@@ -12,6 +13,7 @@ export default function AdminResources() {
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
 
@@ -19,6 +21,7 @@ export default function AdminResources() {
     fetch(API, { headers })
       .then((r) => r.json())
       .then((d) => setResources(Array.isArray(d) ? d : []))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => {
@@ -80,14 +83,7 @@ export default function AdminResources() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <div className="bg-teal-700 text-white px-6 py-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">CampusConnect Admin</h1>
-        <div className="flex gap-4">
-          <Link to="/admin" className="underline">Bookings</Link>
-          <Link to="/admin/requests" className="underline">Requests</Link>
-          <Link to="/dashboard" className="bg-white text-teal-700 px-4 py-1 rounded">Resources</Link>
-        </div>
-      </div>
+      <Navbar />
 
       <div className="p-6 max-w-4xl mx-auto">
         <h2 className="text-2xl font-bold mb-4">Manage Resources</h2>
@@ -124,6 +120,7 @@ export default function AdminResources() {
           </div>
         </form>
 
+        {loading && <p className="text-gray-500">Loading...</p>}
         <div className="space-y-3">
           {resources.map((r) => (
             <div key={r.id} className="bg-white rounded-lg shadow p-4 flex justify-between items-center">

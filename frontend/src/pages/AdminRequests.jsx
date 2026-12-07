@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
+import Navbar from '../components/Navbar'
 
 const API = 'http://localhost:5000/api/requests/admin'
 
@@ -7,11 +8,13 @@ export default function AdminRequests() {
   const user = JSON.parse(localStorage.getItem('user') || 'null')
   const token = localStorage.getItem('token')
   const [requests, setRequests] = useState([])
+  const [loading, setLoading] = useState(true)
 
   const load = () => {
     fetch(`${API}/all`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((d) => setRequests(Array.isArray(d) ? d : []))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => {
@@ -32,16 +35,11 @@ export default function AdminRequests() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <div className="bg-teal-700 text-white px-6 py-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">CampusConnect Admin</h1>
-        <div className="flex gap-4">
-          <Link to="/admin" className="underline">Bookings</Link>
-          <Link to="/dashboard" className="bg-white text-teal-700 px-4 py-1 rounded">Resources</Link>
-        </div>
-      </div>
+      <Navbar />
       <div className="p-6 max-w-4xl mx-auto">
         <h2 className="text-2xl font-bold mb-4">All Requests</h2>
-        {requests.length === 0 && <p className="text-gray-500">No requests yet.</p>}
+        {loading && <p className="text-gray-500">Loading...</p>}
+        {!loading && requests.length === 0 && <p className="text-gray-500">No requests yet.</p>}
         <div className="space-y-3">
           {requests.map((q) => (
             <div key={q.id} className="bg-white rounded-lg shadow p-4 flex justify-between items-start gap-4">

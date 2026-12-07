@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
+import Navbar from '../components/Navbar'
 
 const API = 'http://localhost:5000/api/admin'
 
@@ -15,11 +16,13 @@ export default function AdminBookings() {
   const token = localStorage.getItem('token')
   const [bookings, setBookings] = useState([])
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   const load = () => {
     fetch(`${API}/bookings`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((d) => setBookings(Array.isArray(d) ? d : []))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => {
@@ -43,14 +46,12 @@ export default function AdminBookings() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <div className="bg-teal-700 text-white px-6 py-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">CampusConnect Admin</h1>
-        <Link to="/dashboard" className="bg-white text-teal-700 px-4 py-1 rounded">Resources</Link>
-      </div>
+      <Navbar />
       <div className="p-6 max-w-4xl mx-auto">
         <h2 className="text-2xl font-bold mb-4">All Bookings</h2>
         {error && <p className="text-red-600 mb-3">{error}</p>}
-        {bookings.length === 0 && <p className="text-gray-500">No bookings yet.</p>}
+        {loading && <p className="text-gray-500">Loading...</p>}
+        {!loading && bookings.length === 0 && <p className="text-gray-500">No bookings yet.</p>}
         <div className="space-y-3">
           {bookings.map((b) => (
             <div key={b.id} className="bg-white rounded-lg shadow p-4 flex justify-between items-center">
